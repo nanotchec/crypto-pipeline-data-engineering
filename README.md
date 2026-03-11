@@ -2,7 +2,7 @@
 
 Pipeline de données crypto conçu comme un mini produit data engineering prêt pour GitHub.  
 Le projet collecte des données de marché publiques, les historise dans PostgreSQL, les transforme avec dbt, les orchestre avec Airflow et les expose via API et dashboard.  
-L’objectif est de montrer un niveau sérieux, lisible et démontrable pour un dossier de master Data Engineering / MIAGE.
+L’objectif est de présenter un projet sérieux, lisible et démontrable pour un dossier de master.
 
 ## Pitch
 
@@ -244,12 +244,8 @@ Le DAG `pipeline_analytique_crypto` exécute :
 - démonstration frontend légère,
 - conteneurisation et reproductibilité.
 
-## Pourquoi ce projet est pertinent pour un master Data Engineering / MIAGE
+## Pourquoi ce projet est pertinent pour un master
 
-Ce projet montre plus qu’une simple analyse exploratoire :
-- il structure un pipeline complet,
-- il modélise proprement une donnée historisée,
-- il sépare ingestion, transformation, exposition et documentation,
-- il produit un dépôt GitHub immédiatement lisible par un jury ou un recruteur junior data.
+Ce projet va au-delà d’une analyse exploratoire ou d’un notebook isolé. Il montre une vraie logique de pipeline, avec une ingestion automatisée, une base historisée, une couche de transformation claire et des points d’accès pour consulter les données.
 
-Il constitue donc une pièce de portfolio crédible pour démontrer une compréhension concrète des briques d’un système data moderne.
+Pour un dossier de master, c’est un bon moyen de montrer que tu sais penser un projet de bout en bout, avec des choix techniques cohérents et une mise en œuvre propre.
