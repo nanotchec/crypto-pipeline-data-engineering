@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: int_prix_horaire_enrichi
+    columns:
+      - name: actif_id
+        tests: [not_null]
+      - name: horodatage_reference
+        tests: [not_null]

@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_actif
+    columns:
+      - name: actif_id
+        tests: [not_null, unique]
+  - name: fait_prix_horaire
+    columns:
+      - name: cle_horaire
+        tests: [not_null, unique]
+      - name: horodatage_reference
+        tests:
+          - not_null
+          - fraicheur_recente:
+              heures_max: 48
+  - name: fait_prix_journalier
+    columns:
+      - name: cle_jour
+        tests: [not_null, unique]
+  - name: agg_performance_journaliere
+    columns:
+      - name: actif_id
+        tests: [not_null]
+  - name: agg_volatilite
+    columns:
+      - name: actif_id
+        tests: [not_null]
+  - name: agg_top_actifs
+    columns:
+      - name: actif_id
+        tests: [not_null]

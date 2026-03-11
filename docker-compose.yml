@@ -1,0 +1,144 @@
+name: crypto_pipeline_data_engineering
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: crypto_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_UTILISATEUR}
+      POSTGRES_PASSWORD: ${POSTGRES_MOTDEPASSE}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_donnees:/var/lib/postgresql/data
+      - ./entrepot/initialisation_sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_UTILISATEUR} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    build:
+      context: .
+      dockerfile: conteneurs/airflow/Dockerfile
+    container_name: crypto_airflow_init
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_UTILISATEUR}:${POSTGRES_MOTDEPASSE}@postgres:5432/${POSTGRES_BASE_AIRFLOW}
+      AIRFLOW_UID: "50000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./orchestration/dags:/opt/airflow/dags
+      - ./ingestion:/opt/airflow/ingestion
+      - ./transformations:/opt/airflow/transformations
+      - ./api:/opt/airflow/api
+      - ./visualisation:/opt/airflow/visualisation
+      - airflow_logs:/opt/airflow/logs
+    command: ["bash", "-c", "airflow db migrate && airflow users create --username admin --firstname Crypto --lastname Admin --role Admin --email admin@example.com --password admin || true"]
+
+  airflow-webserver:
+    build:
+      context: .
+      dockerfile: conteneurs/airflow/Dockerfile
+    container_name: crypto_airflow_webserver
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_UTILISATEUR}:${POSTGRES_MOTDEPASSE}@postgres:5432/${POSTGRES_BASE_AIRFLOW}
+      AIRFLOW_UID: "50000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./orchestration/dags:/opt/airflow/dags
+      - ./ingestion:/opt/airflow/ingestion
+      - ./transformations:/opt/airflow/transformations
+      - ./api:/opt/airflow/api
+      - ./visualisation:/opt/airflow/visualisation
+      - airflow_logs:/opt/airflow/logs
+    command: ["airflow", "webserver"]
+
+  airflow-scheduler:
+    build:
+      context: .
+      dockerfile: conteneurs/airflow/Dockerfile
+    container_name: crypto_airflow_scheduler
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_UTILISATEUR}:${POSTGRES_MOTDEPASSE}@postgres:5432/${POSTGRES_BASE_AIRFLOW}
+      AIRFLOW_UID: "50000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./orchestration/dags:/opt/airflow/dags
+      - ./ingestion:/opt/airflow/ingestion
+      - ./transformations:/opt/airflow/transformations
+      - ./api:/opt/airflow/api
+      - ./visualisation:/opt/airflow/visualisation
+      - airflow_logs:/opt/airflow/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["airflow", "scheduler"]
+
+  dbt:
+    build:
+      context: .
+      dockerfile: conteneurs/dbt/Dockerfile
+    container_name: crypto_dbt
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sleep", "infinity"]
+
+  api:
+    build:
+      context: .
+      dockerfile: conteneurs/api/Dockerfile
+    container_name: crypto_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT}:8000"
+    volumes:
+      - ./api:/application/api
+      - ./ingestion:/application/ingestion
+
+  visualisation:
+    build:
+      context: .
+      dockerfile: conteneurs/visualisation/Dockerfile
+    container_name: crypto_visualisation
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - api
+    ports:
+      - "${STREAMLIT_PORT}:8501"
+    volumes:
+      - ./visualisation:/application/visualisation
+
+volumes:
+  postgres_donnees:
+  airflow_logs:

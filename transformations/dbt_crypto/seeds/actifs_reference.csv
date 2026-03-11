@@ -1,0 +1,7 @@
+actif_id,symbole,nom,paire_binance
+bitcoin,BTC,Bitcoin,BTCUSDT
+ethereum,ETH,Ethereum,ETHUSDT
+solana,SOL,Solana,SOLUSDT
+binancecoin,BNB,BNB,BNBUSDT
+cardano,ADA,Cardano,ADAUSDT
+chainlink,LINK,Chainlink,LINKUSDT

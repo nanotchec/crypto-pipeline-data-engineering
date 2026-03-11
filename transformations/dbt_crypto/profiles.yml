@@ -1,0 +1,12 @@
+dbt_crypto:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOTE', 'postgres') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | int }}"
+      user: "{{ env_var('POSTGRES_UTILISATEUR', 'crypto_admin') }}"
+      password: "{{ env_var('POSTGRES_MOTDEPASSE', 'crypto_admin') }}"
+      dbname: "{{ env_var('POSTGRES_BASE_ANALYTIQUE', 'crypto_analytique') }}"
+      schema: analytics
+      threads: 4

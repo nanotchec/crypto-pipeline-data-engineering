@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: brut
+    schema: brut
+    tables:
+      - name: actifs
+      - name: prix_marche_snapshot
+      - name: prix_historique_horaire
+      - name: indicateurs_binance
+
+models:
+  - name: stg_actifs
+    columns:
+      - name: actif_id
+        tests: [not_null, unique]
+  - name: stg_prix_snapshot
+    columns:
+      - name: actif_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_actifs')
+              field: actif_id
+      - name: prix_usd
+        tests:
+          - not_null
+          - strictement_positif
+  - name: stg_prix_horaire
+    columns:
+      - name: cle_horaire
+        tests: [not_null, unique]
+      - name: prix_usd
+        tests:
+          - not_null
+          - strictement_positif
+  - name: stg_indicateurs_binance
+    columns:
+      - name: actif_id
+        tests: [not_null]
