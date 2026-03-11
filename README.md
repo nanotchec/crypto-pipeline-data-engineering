@@ -1,17 +1,17 @@
 # Crypto Pipeline Data Engineering
 
-Pipeline de données crypto conçu comme un mini produit data engineering prêt pour GitHub.  
-Le projet collecte des données de marché publiques, les historise dans PostgreSQL, les transforme avec dbt, les orchestre avec Airflow et les expose via API et dashboard.  
-L’objectif est de présenter un projet sérieux, lisible et démontrable pour un dossier de master.
+Projet de data engineering autour des marchés crypto.  
+Il collecte des données publiques, les stocke dans PostgreSQL, les transforme avec dbt, les orchestre avec Airflow et les expose via une API et un dashboard.  
+L’idée est simple : montrer un pipeline complet, propre et vraiment exécutable.
 
 ## Pitch
 
-Cette plateforme suit plusieurs actifs crypto, historise leurs prix et volumes, calcule des indicateurs analytiques et fournit une couche de consultation prête pour des tableaux de bord.
+La plateforme suit plusieurs actifs crypto, historise leurs prix et leurs volumes, calcule quelques indicateurs utiles et publie une couche analytique exploitable telle quelle.
 
-Le dépôt met en avant :
-- une vraie séparation `raw -> staging -> marts`,
-- une orchestration industrielle locale,
-- une exposition propre des données transformées.
+Le dépôt repose sur trois idées claires :
+- une séparation nette `raw -> staging -> marts`,
+- un pipeline local qu’on peut lancer sans bricolage,
+- une sortie exploitable, côté API comme côté visualisation.
 
 ## Architecture
 
@@ -43,11 +43,11 @@ flowchart LR
 ## Fonctionnalités
 
 - Ingestion multi-source :
-  CoinGecko pour le socle analytique USD, Binance pour enrichir la lecture marché 24h.
+  CoinGecko sert de source principale en USD, Binance complète la lecture du marché sur les dernières 24 heures.
 - Historisation :
   snapshots de marché et historique horaire sur 90 jours au premier chargement.
 - Contrôles qualité :
-  prix positifs, volumes non négatifs, non-nullité, détection de doublons, fraîcheur des données.
+  prix positifs, volumes non négatifs, champs obligatoires, doublons et fraîcheur des données.
 - Modélisation analytique :
   dimensions, faits horaires, faits journaliers, agrégats de performance et de volatilité.
 - Exposition :
@@ -183,7 +183,7 @@ ORDER BY volatilite_7j_pct DESC;
 
 ## Dashboard Streamlit
 
-Le dashboard met en avant :
+Le dashboard affiche :
 - des KPI marché,
 - le classement journalier des actifs,
 - un tableau de volatilité,
@@ -200,7 +200,7 @@ Captures incluses dans le dépôt :
 
 ## Pipeline en production locale
 
-Le DAG `pipeline_analytique_crypto` exécute :
+Le DAG `pipeline_analytique_crypto` suit cette séquence :
 1. la vérification des APIs externes,
 2. l’extraction des données,
 3. la validation qualité,
@@ -219,17 +219,17 @@ Le DAG `pipeline_analytique_crypto` exécute :
 
 ## Difficultés techniques rencontrées
 
-- Gérer une vraie séparation entre collecte brute et couche analytique.
-- Construire une ingestion multi-source sans rendre le projet fragile.
-- Rendre l’historisation exploitable à la fois pour des analyses horaires et journalières.
-- Garder une architecture démonstrative mais réaliste pour une exécution locale.
+- Tenir une séparation claire entre collecte brute et couche analytique.
+- Gérer une ingestion multi-source sans rendre le pipeline instable.
+- Construire une historisation utile à la fois pour l’horaire et le journalier.
+- Garder un projet assez ambitieux pour être intéressant, sans tomber dans une stack trop lourde pour du local.
 
 ## Améliorations futures
 
-- ajout d’une couche d’alerting sur variation ou volatilité anormale,
-- export CSV automatisé des agrégats,
-- snapshots visuels générés automatiquement pour la documentation,
-- observabilité plus poussée sur les temps d’exécution et la fraîcheur.
+- ajouter une couche d’alerte sur les variations ou les pics de volatilité,
+- automatiser l’export CSV de certains agrégats,
+- générer les captures de documentation automatiquement,
+- aller plus loin sur l’observabilité et le suivi de fraîcheur.
 
 ## Compétences démontrées
 
@@ -246,6 +246,6 @@ Le DAG `pipeline_analytique_crypto` exécute :
 
 ## Pourquoi ce projet est pertinent pour un master
 
-Ce projet va au-delà d’une analyse exploratoire ou d’un notebook isolé. Il montre une vraie logique de pipeline, avec une ingestion automatisée, une base historisée, une couche de transformation claire et des points d’accès pour consulter les données.
+Ce projet sort du cadre classique du notebook ou du script isolé. Il montre une vraie logique de pipeline, avec une ingestion automatisée, une base historisée, une couche de transformation lisible et des sorties directement consultables.
 
-Pour un dossier de master, c’est un bon moyen de montrer que tu sais penser un projet de bout en bout, avec des choix techniques cohérents et une mise en œuvre propre.
+Pour un dossier de master, il permet surtout de montrer que tu sais construire un projet de bout en bout, faire des choix techniques cohérents et livrer quelque chose de propre.
